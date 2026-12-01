@@ -116,6 +116,7 @@
   .banner { margin: 10px 12px 0; background: rgba(43,125,233,.14); background: color-mix(in srgb, var(--btn) 14%, var(--bg)); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
   .group { margin: 14px 0 0; }
   .gtitle { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--text2); padding: 0 16px 6px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .offgrp > summary { list-style: none; cursor: pointer; } .offgrp > summary::-webkit-details-marker { display: none; } .offgrp > summary span:first-child::after { content: ' ▸'; } .offgrp[open] > summary span:first-child::after { content: ' ▾'; }
   .gtitle span:first-child { white-space: nowrap; font-weight: 600; }
   .gtitle.over span:first-child { color: var(--red-t); }
   .list { background: var(--bg); border-top: 1px solid var(--sep); border-bottom: 1px solid var(--sep); }
@@ -2103,7 +2104,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       '<div class="chint">Дай відсканувати QR камерою телефона цієї людини або надішли їй посилання — відкриється бот, вона натисне «Почати» і одразу в хед-листі. Посилання одноразове, діє до ' + esc(fmtUntil(A.join.until)) + '.</div>' +
       '<div class="crow2"><button id="jShare">📤 Надіслати</button><button id="jCopy">📋 Копіювати</button></div><button class="addbtn" style="width:100%;margin:8px 0 0" id="jClose">Готово</button></div>';
     h += A.person ? personForm(r) : '<button class="addbtn" id="pAdd">＋ Додати людину</button>';
-    h += '<div class="group"><div class="gtitle"><span>' + (r.owner ? 'Люди' : 'Мої люди') + '</span><span>' + r.people.length + '</span></div><div class="list">' + r.people.map(personRow).join('') + '</div></div><div style="height:24px"></div>';
+    var pOn = r.people.filter(function (p) { return p.active; }), pOff = r.people.filter(function (p) { return !p.active; });
+    h += '<div class="group"><div class="gtitle"><span>' + (r.owner ? 'Люди' : 'Мої люди') + '</span><span>' + pOn.length + '</span></div><div class="list">' + pOn.map(personRow).join('') + '</div></div>';
+    if (pOff.length) h += '<details class="group offgrp"' + (A.offOpen ? ' open' : '') + '><summary class="gtitle"><span>🔒 Вимкнені</span><span>' + pOff.length + '</span></summary><div class="list">' + pOff.map(personRow).join('') + '</div></details>';
+    h += '<div style="height:24px"></div>';
     $('#main').innerHTML = h;
     var ga = $('#gAdd'); if (ga) ga.onclick = function () { A.form = { level: 'view', term: '1h' }; drawAdmin(); };
     if (A.join) {
@@ -2115,6 +2119,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     var pa = $('#pAdd'); if (pa) pa.onclick = function () { A.person = { role: 'agent', active: true, isNew: true, lead: '' }; drawAdmin(); };
     document.querySelectorAll('[data-revoke]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); revoke(b.dataset.revoke); }; });
     document.querySelectorAll('[data-person]').forEach(function (el) { el.onclick = function () { var p = ppl[el.dataset.person]; A.person = { username: p.username, name: p.name, role: p.role, office: p.office, active: p.active, lead: p.lead || '', linked: p.linked, lead_name: p.lead_name || '', lead_field: !!p.lead_field, pair: !!p.pair }; A.join = null; drawAdmin(); window.scrollTo(0, 0); }; });
+    var og = document.querySelector('.offgrp'); if (og) og.ontoggle = function () { A.offOpen = og.open; };
     bindForms();
   }
   function grantRow(g) {
