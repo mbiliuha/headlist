@@ -362,8 +362,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   var INIT = tg && tg.initData ? tg.initData : '';
   var KEY = '';   // персональний ключ із кнопки бота (Apps Script підставляє його сюди)
   if (!KEY) { var km = location.search.match(/[?&]k=([^&]+)/); if (km) { try { KEY = decodeURIComponent(km[1]); } catch (e) { KEY = ''; } } }
-  // «⋯ → Перезавантажити» у Telegram відкриває вже очищену адресу: ключ тримаємо в пам'яті цієї сесії (не в адресі й не назавжди)
-  try { if (KEY) sessionStorage.setItem('hl_k', KEY); else KEY = sessionStorage.getItem('hl_k') || ''; } catch (e) {}
+  // «⋯ → Перезавантажити» у Telegram відкриває вже очищену адресу: ключ тримаємо в пам'яті цієї сесії (не в адресі)
+  // + запасна копія на телефоні: iPhone з кнопки «ВІДКРИТИ» у списку чатів часом не передає даних Telegram — тоді беремо останній ключ із кнопки «📱 Хед-лист»
+  // (ключ сам спливає; при «auth»/«not_agent» стирається разом з іншими hl_* — див. boot)
+  try { if (KEY) { sessionStorage.setItem('hl_k', KEY); localStorage.setItem('hl_k', KEY); } else KEY = sessionStorage.getItem('hl_k') || (!INIT ? localStorage.getItem('hl_k') : '') || ''; } catch (e) {}
   // ключ не лишаємо в адресному рядку (історія, скріншоти)
   try { if (KEY && history.replaceState) history.replaceState(null, '', location.pathname + (DEMO ? '?demo=1' : '')); } catch (e) {}
   var S = { me: null, agent: null, data: null, tab: 'tasks', q: '', filter: '', wantPrep: WANTPREP };
