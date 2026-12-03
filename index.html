@@ -1325,7 +1325,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     if (!b) { $('#who').insertAdjacentHTML('afterend', '<button class="hdbtn" id="candBtn">👤 Кандидат</button>'); b = $('#candBtn'); }
     b.onclick = function () { openCand(); };
   }
-  var CST = { wait: '⏳ ще не відсканував', in: '🟢 у роботі', off: '🌙 день завершено — чекає рішення', gone: '— не підключився', hired: '🎓 стажер, у полях', hold: '🎓 взяли — чекає виходу в поля', no: '❌ не беремо' };
+  var CST = { wait: '⏳ ще не відсканував', in: '🟢 у роботі', off: '🌙 день завершено — чекає рішення', gone: '— так і не підключено', hired: '🎓 стажер, у полях', hold: '🎓 взяли — чекає виходу в поля', no: '❌ не беремо' };
   function openCand() { haptic(); showPanel('cand'); S.candDirty = false; drawCand(); }
   // QR малюємо прямо на телефоні (бібліотека вбудована вище — зовнішні скрипти й картинки політика сторінки не пускає)
   function qrHtml(link) {
@@ -1356,7 +1356,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     var h = '<div class="dhead"><button class="back" id="bk">‹ Назад</button><h1>👤 Кандидат</h1><div class="next">оглядовий день</div></div>';
     if (wait) {
       h += '<div class="pcard"><div class="cbig">' + esc(wait.name) + '</div>' + qrHtml(wait.link) + '' +
-        '<div class="chint">Дай кандидату відсканувати QR камерою його телефона — відкриється бот, він натисне «Почати» і одразу отримає свій хед-лист.</div>' +
+        '<div class="chint">Дай кандидату відсканувати QR камерою свого телефона — відкриється бот, далі «Почати» — і одразу свій хед-лист.</div>' +
         '<div class="crow2"><button id="cShare">📤 Надіслати посилання</button><button id="cCopy">📋 Копіювати</button></div></div>';
     }
     h += '<div class="pcard"><input class="pin" id="cName" maxlength="40" placeholder="Імʼя НОВОГО кандидата (необовʼязково)"></div>' +
@@ -1370,10 +1370,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
         (x.st !== 'wait' && x.st !== 'gone' ? ' · 🚪 ' + x.doors + ' · 🤝 ' + x.lpr : '') + (x.date !== r.today ? ' · ' + wd(x.date) + ' ' + dm(x.date) : '') + '</div>' +
         (dec ? '<div class="crow2">' + (hire ? '<button class="y" data-y="' + esc(x.username) + '">✅ Беремо стажером</button>' : '') + '<button class="n" data-n="' + esc(x.username) + '">❌ Не беремо</button></div>' + (hire ? '' : '<div class="sb" style="margin-top:6px">Стажером бере менеджер — скажи йому свою думку.</div>') : '') +
         (x.hire && x.st === 'in' ? '<div class="sb" style="margin-top:6px">✅ Взяли стажером. О 20:00 доступ закриється, записи перейдуть у хед-лист інструктора.</div>' : '') +
-        (goB ? '<div class="crow2"><button class="y" data-go="' + esc(x.username) + '">▶️ Вийшла в поля</button>' + '<button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не вийшла</button></div>' : (x.st === 'hold' && hire ? '<div class="crow2"><button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не вийшла — прибрати</button></div>' : '')) +
+        (goB ? '<div class="crow2"><button class="y" data-go="' + esc(x.username) + '">▶️ Вихід у поля</button>' + '<button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не виходить</button></div>' : (x.st === 'hold' && hire ? '<div class="crow2"><button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не виходить — прибрати</button></div>' : '')) +
         (x.st === 'hold' && !goB ? '<div class="sb" style="margin-top:6px">Вихід у поля відмічає інструктор.</div>' : '') + '</div>';
     }).join('') + '</div>';
-    h += '<div class="msg" style="margin:12px 16px;line-height:1.45">Записи кандидата видно в тебе в «Команда». О 18:00 бот надішле підсумок дня: стажером бере менеджер. О 20:00 доступ кандидата закривається завжди, а його записи переходять у твій хед-лист. У день виходу в поля натисни «▶️ Вийшла в поля» — наступного робочого дня записи з огляду повернуться стажеру, пізніше — у нього буде новий хед-лист. «Не беремо» — його бізнеси переходять у твій хед-лист.</div><div style="height:24px"></div>';
+    h += '<div class="msg" style="margin:12px 16px;line-height:1.45">Записи кандидата видно в тебе в «Команда». О 18:00 бот надішле підсумок дня: стажером бере менеджер. О 20:00 доступ кандидата закривається завжди, а записи кандидата переходять у твій хед-лист. У день виходу в поля натисни «▶️ Вихід у поля» — наступного робочого дня записи з огляду повернуться стажеру, пізніше — у стажера буде новий хед-лист. «Не беремо» — бізнеси кандидата переходять у твій хед-лист.</div><div style="height:24px"></div>';
     var keepNm = $('#cName') ? $('#cName').value : '';
     el.innerHTML = h;
     if (keepNm && $('#cName')) $('#cName').value = keepNm;
@@ -1403,7 +1403,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     el.querySelectorAll('[data-go]').forEach(function (bt) {
       bt.onclick = function () {
         var u = bt.dataset.go, it = r.items.filter(function (x) { return x.username === u; })[0];
-        var q = (it.real || it.name) + ' сьогодні вийшла в поля? Відкриється доступ до хед-листа.';
+        var q = (it.real || it.name) + ' сьогодні виходить у поля? Відкриється доступ до хед-листа.';
         var go = function (ok) {
           if (!ok) return; bt.disabled = true; haptic('medium');
           api('cand_go', { username: u }).then(function (rr) { if (rr && rr.ok === false) throw new Error(rr.error); S.candDirty = true; try { tg.showAlert(rr.text); } catch (q) {} loadCand(); })
@@ -1415,7 +1415,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     el.querySelectorAll('[data-y],[data-n]').forEach(function (bt) {
       bt.onclick = function () {
         var yes = !!bt.dataset.y, u = bt.dataset.y || bt.dataset.n, it = r.items.filter(function (x) { return x.username === u; })[0];
-        var q = yes ? 'Беремо ' + it.name + ' стажером? Його хед-лист продовжиться.' : bt.dataset.h ? (it.real || it.name) + ' так і не вийшла в поля? Приберемо зі списку кандидатів, записи з огляду лишаються в інструктора.' : it.name + ' — не беремо? Доступ закриється, бізнеси перейдуть у твій хед-лист.';
+        var q = yes ? 'Беремо ' + it.name + ' стажером? Хед-лист кандидата продовжиться.' : bt.dataset.h ? (it.real || it.name) + ' у поля так і не вийде? Приберемо зі списку кандидатів, записи з огляду лишаються в інструктора.' : it.name + ' — не беремо? Доступ закриється, бізнеси перейдуть у твій хед-лист.';
         var go = function (ok) {
           if (!ok) return; bt.disabled = true; haptic('medium');
           api('cand_decide', { username: u, yes: yes }).then(function (rr) { if (rr && rr.ok === false) throw new Error(rr.error); S.candDirty = true; try { tg.showAlert(rr.text); } catch (q) {} loadCand(); })
