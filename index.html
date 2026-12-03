@@ -1370,7 +1370,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
         (x.st !== 'wait' && x.st !== 'gone' ? ' · 🚪 ' + x.doors + ' · 🤝 ' + x.lpr : '') + (x.date !== r.today ? ' · ' + wd(x.date) + ' ' + dm(x.date) : '') + '</div>' +
         (dec ? '<div class="crow2">' + (hire ? '<button class="y" data-y="' + esc(x.username) + '">✅ Беремо стажером</button>' : '') + '<button class="n" data-n="' + esc(x.username) + '">❌ Не беремо</button></div>' + (hire ? '' : '<div class="sb" style="margin-top:6px">Стажером бере менеджер — скажи йому свою думку.</div>') : '') +
         (x.hire && x.st === 'in' ? '<div class="sb" style="margin-top:6px">✅ Взяли стажером. О 20:00 доступ закриється, записи перейдуть у хед-лист інструктора.</div>' : '') +
-        (goB ? '<div class="crow2"><button class="y" data-go="' + esc(x.username) + '">▶️ Вийшла в поля</button></div>' : '') +
+        (goB ? '<div class="crow2"><button class="y" data-go="' + esc(x.username) + '">▶️ Вийшла в поля</button>' + '<button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не вийшла</button></div>' : (x.st === 'hold' && hire ? '<div class="crow2"><button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не вийшла — прибрати</button></div>' : '')) +
         (x.st === 'hold' && !goB ? '<div class="sb" style="margin-top:6px">Вихід у поля відмічає інструктор.</div>' : '') + '</div>';
     }).join('') + '</div>';
     h += '<div class="msg" style="margin:12px 16px;line-height:1.45">Записи кандидата видно в тебе в «Команда». О 18:00 бот надішле підсумок дня: стажером бере менеджер. О 20:00 доступ кандидата закривається завжди, а його записи переходять у твій хед-лист. У день виходу в поля натисни «▶️ Вийшла в поля» — наступного робочого дня записи з огляду повернуться стажеру, пізніше — у нього буде новий хед-лист. «Не беремо» — його бізнеси переходять у твій хед-лист.</div><div style="height:24px"></div>';
@@ -1415,7 +1415,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     el.querySelectorAll('[data-y],[data-n]').forEach(function (bt) {
       bt.onclick = function () {
         var yes = !!bt.dataset.y, u = bt.dataset.y || bt.dataset.n, it = r.items.filter(function (x) { return x.username === u; })[0];
-        var q = yes ? 'Беремо ' + it.name + ' стажером? Його хед-лист продовжиться.' : it.name + ' — не беремо? Доступ закриється, бізнеси перейдуть у твій хед-лист.';
+        var q = yes ? 'Беремо ' + it.name + ' стажером? Його хед-лист продовжиться.' : bt.dataset.h ? (it.real || it.name) + ' так і не вийшла в поля? Приберемо зі списку кандидатів, записи з огляду лишаються в інструктора.' : it.name + ' — не беремо? Доступ закриється, бізнеси перейдуть у твій хед-лист.';
         var go = function (ok) {
           if (!ok) return; bt.disabled = true; haptic('medium');
           api('cand_decide', { username: u, yes: yes }).then(function (rr) { if (rr && rr.ok === false) throw new Error(rr.error); S.candDirty = true; try { tg.showAlert(rr.text); } catch (q) {} loadCand(); })
