@@ -588,25 +588,60 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   // шапка під поточний екран: панель команди або хед-лист конкретного агента
   function chrome() {
     var team = S.view === 'team', who = $('#who'), sel = $('#agentSel');
+    if (S.view === 'archive') { document.querySelector('.tabsbar').style.display = 'none'; if ($('#accBtn')) $('#accBtn').remove(); if ($('#archBtn')) $('#archBtn').remove(); candBtn(false); who.className = 'who bk'; who.textContent = '‹ Команда'; who.onclick = backToTeam; sel.style.display = 'none'; $('#stats').innerHTML = ''; syncBack(); return; }
     document.querySelector('.tabsbar').style.display = team ? 'none' : '';
     if (team) {
       who.className = 'who'; who.textContent = 'Команда'; who.onclick = null; sel.style.display = 'none'; $('#stats').innerHTML = '';
       if (!$('#accBtn') && S.me && S.me.me.admin) who.insertAdjacentHTML('afterend', '<button class="hdbtn" id="accBtn">🔑 Доступи</button>');
       candBtn(true);
       if ($('#accBtn')) $('#accBtn').onclick = function () { openAgent(null, 'admin'); };
+      if (!$('#archBtn') && S.me && S.me.me.admin) ($('#accBtn') || who).insertAdjacentHTML('afterend', '<button class="hdbtn" id="archBtn">🗄 Архів</button>');
+      if ($('#archBtn')) $('#archBtn').onclick = openArchive;
     } else {
       if ($('#accBtn')) $('#accBtn').remove();
+      if ($('#archBtn')) $('#archBtn').remove();
       candBtn(!S.teamOK && S.me && S.agent === S.me.me.username);
       if (S.teamOK) { who.className = 'who bk'; who.textContent = '‹ Команда'; who.onclick = backToTeam; }
       if (S.me && S.me.me.role !== 'agent' && S.me.agents.length) { sel.style.display = ''; sel.value = S.agent; }
+      document.querySelectorAll('.tab').forEach(function (x) { if (x.dataset.tab === 'deals' || x.dataset.tab === 'admin') x.style.display = S.arch || (x.dataset.tab === 'admin' && !(S.me && S.me.me.admin)) ? 'none' : ''; });
+      if (S.arch) { who.className = 'who bk'; who.textContent = '‹ 🗄 ' + S.arch.name; who.onclick = openArchive; sel.style.display = 'none'; candBtn(false); }
     }
     syncBack();
   }
   function syncBack() {
-    try { if (!tg || !tg.BackButton) return; if ((S.view === 'agent' && S.teamOK) || (S.view === 'team' && S.multiOff && S.office !== '*')) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
+    try { if (!tg || !tg.BackButton) return; if (S.arch || S.view === 'archive' || (S.view === 'agent' && S.teamOK) || (S.view === 'team' && S.multiOff && S.office !== '*')) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
   }
-  function backToTeam() { S.view = 'team'; S.day = ''; haptic(); window.scrollTo(0, 0); chrome(); renderTeam(); }
+  function backToTeam() { if (S.arch) { S.agent = S.archPrev || S.agent; S.data = null; } S.arch = null; S.view = 'team'; S.day = ''; haptic(); window.scrollTo(0, 0); chrome(); renderTeam(); }
+  // ── 🗄 Архів: вимкнені агенти керівника — їхній хед-лист лише для перегляду, окремий бізнес можна «Забрати собі» ──
+  function openArchive() {
+    if (S.arch) { S.agent = S.archPrev || S.agent; S.arch = null; S.data = null; }
+    S.view = 'archive'; haptic(); window.scrollTo(0, 0); chrome();
+    $('#main').innerHTML = '<div class="spin">Завантаження…</div>';
+    api('archive', {}).then(function (r) {
+      if (S.view !== 'archive') return;
+      var h = '<div class="group"><div class="gtitle"><span>🗄 Архів: вимкнені агенти</span><span>' + r.agents.length + '</span></div>';
+      if (!r.agents.length) h += '<div class="empty">Поки нікого. Коли вимкнеш агента в «Доступах», його хед-лист буде тут: бізнеси, ЛПР, телефони, історія візитів.</div>';
+      else h += '<div class="list">' + r.agents.map(function (a) {
+        var sub = [a.n + ' ' + plural(a.n, 'бізнес', 'бізнеси', 'бізнесів')];
+        if (a.office) sub.push(esc(a.office));
+        if (a.off) sub.push('вимкнено ' + dm(d(a.off)));
+        if (a.moved) sub.push(a.moved + ' ще раніше передано: ' + esc(a.moved_to));
+        return '<div class="item" data-arch="' + esc(a.username) + '" data-nm="' + esc(a.name) + '"><div class="body"><div class="name">👤 ' + esc(a.name) + '</div><div class="sub">' + sub.map(function (x) { return '<span>' + x + '</span>'; }).join(' ') + '</div></div></div>';
+      }).join('') + '</div>';
+      h += '</div><div class="sb" style="margin:10px 16px;color:var(--hint)">Тут лише перегляд і пошук. Потрібен бізнес у роботу — відкрий його й натисни «📥 Забрати собі».</div>';
+      $('#main').innerHTML = h;
+      document.querySelectorAll('[data-arch]').forEach(function (it) { it.onclick = function () { openArch(it.dataset.arch, it.dataset.nm); }; });
+    }).catch(function (e) { if (S.view === 'archive') $('#main').innerHTML = errBox(e, 'archive', openArchive); });
+  }
+  function openArch(u, name) {
+    if (!S.arch) S.archPrev = S.agent;
+    S.arch = { u: u, name: name }; S.view = 'agent'; S.agent = u; S.day = ''; S.prep = null; S.data = lsGet('hl_list_' + u);
+    S.tab = 'all'; document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.tab === S.tab); });
+    haptic(); window.scrollTo(0, 0); chrome();
+    if (S.data) { render(); load(true); } else load();
+  }
   function openAgent(u, tab) {
+    if (S.arch) { S.agent = S.archPrev || S.agent; S.arch = null; S.data = null; }
     S.view = 'agent'; if (u) { S.agent = u; S.day = ''; S.data = lsGet('hl_list_' + u); }
     S.tab = tab || 'tasks';
     document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.tab === S.tab); });
@@ -750,14 +785,14 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   }
   function load(quiet) {
     if (!quiet || !S.data) $('#main').innerHTML = '<div class="spin">Завантаження…</div>';
-    api('list', { agent: S.agent }).then(function (data) {
+    api('list', S.arch ? { agent: S.agent, arch: 1 } : { agent: S.agent }).then(function (data) {
       S.offline = false; S.data = data; S.loadedAt = Date.now(); BIZ = {};
       // ще не відправлені дії лишаємо видимими
       Q.forEach(function (it) { var b = data.businesses.filter(function (x) { return x.id === it.p.id; })[0]; if (b && !it.err) { if (it.action === 'status') b.status = it.p.status; b.queued = true; } });
-      cacheList(); drawBar(); if (!$('#detail').classList.contains('show') || !quiet) render(); else S.stale = true; prefetch(data.businesses.filter(function (b) { return isOpenSt(b.status) || b.next_kind === 'payment'; }));
+      cacheList(); drawBar(); if (!$('#detail').classList.contains('show') || !quiet) render(); else S.stale = true; if (!S.arch) prefetch(data.businesses.filter(function (b) { return isOpenSt(b.status) || b.next_kind === 'payment'; }));
       if (Q.length) flushQ();
       if (!S.prep || S.prep.agent !== S.agent) S.prep = null;
-      loadPrep();
+      if (!S.arch) loadPrep();
     }).catch(function (e) {
       var c = e && e.net && lsGet('hl_list_' + S.agent);
       if (c) { S.offline = true; S.data = c; BIZ = {}; drawBar(); render(); return; }
@@ -811,6 +846,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
 
   function render() {
     if (S.view === 'team') return renderTeam();
+    if (S.view === 'archive') return openArchive();
     if (S.tab === 'admin') return renderAdmin();
     $('#agentSel').style.visibility = '';
     if (!S.data) return load();
@@ -915,7 +951,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   function loadDay() {
     var x = S.data, date = S.day || d(x.now), key = S.agent + ':' + date;
     if (DAYC[key]) { drawDay(DAYC[key]); if (Date.now() - (DAYC[key]._t || 0) < 45000) return; }   // щойно завантажений день не тягнемо вдруге
-    api('day', { agent: S.agent, date: date }).then(function (r) {
+    api('day', S.arch ? { agent: S.agent, date: date, arch: 1 } : { agent: S.agent, date: date }).then(function (r) {
       r._t = Date.now(); DAYC[key] = r; if (date === d(x.now)) lsSet('hl_day_' + S.agent, r);
       if (S.tab === 'day' && (S.day || d(S.data.now)) === date) drawDay(r);
     }).catch(function (e) {
@@ -1102,6 +1138,8 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       if ($('#detail').classList.contains('show')) { var did = String($('#detail').dataset.id || ''); return did.indexOf('prepf:') === 0 ? prepBack() : did === 'cand' ? closeCand() : closeBiz(); }
       if (S.tab === 'admin' && (A.form || A.person)) { A.form = null; A.person = null; drawAdmin(); tg.BackButton.hide(); return; }
       if (S.tab === 'day' && S.day) { S.day = ''; loadDay(); syncBack(); return; }
+      if (S.view === 'agent' && S.arch) return openArchive();
+      if (S.view === 'archive') return backToTeam();
       if (S.view === 'agent' && S.teamOK) return backToTeam();
       if (S.view === 'team' && S.multiOff && S.office !== '*' && S.setOffice) return S.setOffice('*');
       tg.BackButton.hide();
@@ -1771,7 +1809,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       return '<div class="field ctrow"><div style="flex:1;min-width:0"><div><b>' + esc(c.role || 'контакт') + '</b>' + (c.name ? ' ' + esc(c.name) : '') + '</div><div style="color:var(--hint);font-size:14px">+' + esc(digits(c.phone)) + '</div></div>' +
         '<a class="rcall" href="tel:+' + esc(digits(c.phone)) + '" data-ctcall="' + i + '" aria-label="Подзвонити">📞</a>' + (ed ? '<button type="button" class="ctlpr" data-ctlpr="' + i + '">👤 Це ЛПР</button>' : '') + '</div>';
     }).join('') + '</div></div>';
-    if (!ed) h += '<div class="msg">👁 Лише перегляд.</div>';
+    if (!ed) h += r.arch ? '<div class="msg">🗄 Архів: ' + esc(r.arch) + ' (вимкнено). Лише перегляд.</div><button class="pbtn" id="takeBtn">📥 Забрати собі в хед-лист</button><div class="msg" id="takeMsg"></div>' : '<div class="msg">👁 Лише перегляд.</div>';
     if (ed) h += '<div class="sec"><h2>Нотатка</h2><div class="card"><textarea id="fNote" maxlength="800" placeholder="Що нового? Напр.: подзвонив, ЛПР просив набрати в пʼятницю"></textarea></div></div>' +
       '<button class="save" id="saveBtn">Зберегти</button><div class="msg" id="msg"></div>' +
       ('<div class="sec"><h2>' + (b.status === 'green' ? '📄 Договір' : isOpenSt(b.status) ? 'Перенести або змінити статус' : 'Змінити статус') + '</h2><div class="card"><div class="seg" id="stSeg">' +
@@ -1793,6 +1831,13 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
         '<textarea id="delWhy" maxlength="400" placeholder="Причина: напр. «тестовий запис», «дубль Bosshub»"></textarea><button class="save" id="delGo" style="background:var(--red-t)">Видалити назавжди</button><div class="msg" id="delMsg"></div></div>' : '') + '</div></div>';
     h += '<div class="sec"><h2>Історія</h2><div class="card" id="hist">' + histHtml(r.events) + '</div></div><div style="height:24px"></div>';
     el.innerHTML = h;
+    if ($('#takeBtn')) $('#takeBtn').onclick = function () {
+      var bt = $('#takeBtn'); if (bt.disabled) return; bt.disabled = true; haptic();
+      api('arch_take', { id: b.id }).then(function (x) {
+        $('#takeMsg').textContent = '✅ ' + ((x && x.text) || 'Тепер у твоєму хед-листі.'); bt.style.display = 'none';
+        delete BIZ[b.id]; if (S.data && S.data.businesses) { S.data.businesses = S.data.businesses.filter(function (y) { return y.id !== b.id; }); cacheList(); S.stale = true; }
+      }).catch(function (er) { bt.disabled = false; $('#takeMsg').textContent = errText(er); });
+    };
     if (ed) $('#dupBtn').onclick = function () { haptic(); dupPicker(b); };
     if (canDel) {
       $('#delBtn').onclick = function () { haptic(); $('#delBox').style.display = ''; $('#delBtn').style.display = 'none'; $('#delWhy').focus(); };
@@ -2162,7 +2207,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
         (r.offices || []).map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist></div>' +
       (r.owner ? '<div class="field"><label>Керівник — чий офіс</label><select id="pLead">' + opt('', '— без керівника —', p.lead || '') +
         (r.managers || []).map(function (m) { return opt(m.username, m.name, p.lead || ''); }).join('') + '</select></div>' : '') +
-      (p.isNew ? '' : '<div class="seg" id="pAct"><button data-v="1" class="' + (p.active ? 'on' : '') + '">✅ Активний</button><button data-v="0" class="' + (!p.active ? 'on' : '') + '">🔒 Вимкнути</button></div>') +
+      (p.isNew ? '' : '<div class="seg" id="pAct"><button data-v="1" class="' + (p.active ? 'on' : '') + '">✅ Активний</button><button data-v="0" class="' + (!p.active ? 'on' : '') + '">🔒 Вимкнути</button></div><div class="sb" style="margin:4px 0 0">Вимкнений втрачає доступ, а бізнеси й історія лишаються за ним — у «🗄 Архів» на панелі «Команда».</div>') +
       (!p.isNew && p.active && !p.linked ? '<button class="addbtn" style="width:100%;margin:4px 0 0" id="pJoin">🔗 Посилання / QR для входу</button>' : '') +
       (!p.isNew && p.active && p.role === 'agent' && p.lead_field ? (p.pair
         ? '<div class="msg" style="margin:6px 0 0;text-align:left">🤝 Працює в парі з ' + esc(p.lead_name) + ': спільний хед-лист, нагадування обом, статистика — інструктора.</div><button class="addbtn" style="width:100%;margin:4px 0 0" id="pPair" data-v="end">🎓 Стажер самостійний — окремий хед-лист</button>'
