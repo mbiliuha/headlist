@@ -566,9 +566,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   function applyMe(me) {
     S.me = me;
     var others = me.agents.filter(function (a) { return a.username !== me.me.username; });
-    if (!S.agent || !me.agents.some(function (a) { return a.username === S.agent; })) S.agent = me.me.role === 'agent' ? me.me.username : (others[0] || me.me).username;
+    if (!S.agent || !me.agents.some(function (a) { return a.username === S.agent; })) S.agent = (me.me.role === 'agent' || me.me.role === 'instructor') ? me.me.username : (others[0] || me.me).username;
     S.teamOK = others.length > 0;   // і агент-інструктор, у якого є кандидат чи стажер
-    if (!S.view) S.view = S.teamOK ? 'team' : 'agent';   // керівник щоразу стартує з панелі команди
+    // керівник щоразу стартує з панелі команди; інструктор (і агент зі стажером) — зі свого хед-листа, «Команда» — кнопкою ‹ Назад
+    if (!S.view) S.view = S.teamOK && me.me.role !== 'agent' && me.me.role !== 'instructor' ? 'team' : 'agent';
     $('#who').textContent = me.me.role === 'agent' ? me.me.name : 'Команда';
     if (me.me.role !== 'agent' && me.agents.length) {
       var sel = $('#agentSel');
