@@ -1388,6 +1388,13 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     })
       .catch(function (e) { if ($('#detail').dataset.id === 'cand') $('#detail').innerHTML = errBox(e, 'cand', function () { loadCand(); }); });
   }
+  // коли видали доступ і хто інструктор — щоб не сплутати двох кандидатів з однаковим іменем
+  function candWhen(x) {
+    var at = x.joined || x.created, p = [];
+    if (at) p.push((x.joined ? '🔑 доступ з ' : '🕒 створено ') + dm(d(at)) + ' о ' + t(at));
+    if (x.by_name && (!S.me || x.by !== S.me.me.username)) p.push('інструктор: ' + esc(x.by_name));
+    return p.length ? '<div class="sb" style="color:var(--hint)">' + p.join(' · ') + '</div>' : '';
+  }
   function drawCand(fresh) {
     var el = $('#detail'), r = S.cand;
     if (!fresh) { if (!r) el.innerHTML = '<div class="spin">Завантаження…</div>'; loadCand(); if (!r) return; }
@@ -1406,7 +1413,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       return '<div class="citem"><div class="nm">' + esc(x.name) + (x.real && x.name.indexOf(x.real) < 0 ? ' · ' + esc(x.real) : '') +
         (canNm ? ' <button class="cnm" data-nm="' + esc(x.username) + '" style="border:0;background:none;color:var(--link);font-size:15px;padding:8px 8px;min-height:40px">✏️ Імʼя</button>' : '') + '</div>' +
         '<div class="cnf" data-nf="' + esc(x.username) + '" style="display:none;margin:6px 0"><div class="dadd"><input maxlength="40" placeholder="Імʼя, напр. Христина" value="' + esc(x.given ? x.real : '') + '"><button data-nsave="' + esc(x.username) + '">Зберегти</button></div></div><div class="sb">' + esc(CST[x.st] || x.st) +
-        (x.st !== 'wait' && x.st !== 'gone' ? ' · 🚪 ' + x.doors + ' · 🤝 ' + x.lpr : '') + (x.date !== r.today ? ' · ' + wd(x.date) + ' ' + dm(x.date) : '') + '</div>' +
+        (x.st !== 'wait' && x.st !== 'gone' ? ' · 🚪 ' + x.doors + ' · 🤝 ' + x.lpr : '') + (x.date !== r.today ? ' · ' + wd(x.date) + ' ' + dm(x.date) : '') + '</div>' + candWhen(x) +
         (dec ? '<div class="crow2">' + (hire ? '<button class="y" data-y="' + esc(x.username) + '">✅ Беремо стажером</button>' : '') + '<button class="n" data-n="' + esc(x.username) + '">❌ Не беремо</button></div>' + (hire ? '' : '<div class="sb" style="margin-top:6px">Стажером бере менеджер — скажи йому свою думку.</div>') : '') +
         (x.hire && x.st === 'in' ? '<div class="sb" style="margin-top:6px">✅ Взяли стажером. О 20:00 доступ закриється, записи перейдуть у хед-лист інструктора.</div>' : '') +
         (goB ? '<div class="crow2"><button class="y" data-go="' + esc(x.username) + '">▶️ Вихід у поля</button>' + '<button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не виходить</button></div>' : (x.st === 'hold' && hire ? '<div class="crow2"><button class="n" data-n="' + esc(x.username) + '" data-h="1">🗑 Не виходить — прибрати</button></div>' : '')) +
@@ -1454,7 +1461,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     el.querySelectorAll('[data-y],[data-n]').forEach(function (bt) {
       bt.onclick = function () {
         var yes = !!bt.dataset.y, u = bt.dataset.y || bt.dataset.n, it = r.items.filter(function (x) { return x.username === u; })[0];
-        var q = yes ? 'Беремо ' + it.name + ' стажером? Хед-лист кандидата продовжиться.' : bt.dataset.h ? (it.real || it.name) + ' у поля так і не вийде? Приберемо зі списку кандидатів, записи з огляду лишаються в інструктора.' : it.name + ' — не беремо? Доступ закриється, бізнеси перейдуть у твій хед-лист.';
+        var q = yes ? 'Беремо ' + it.name + ' стажером? Хед-лист кандидата продовжиться.' : bt.dataset.h ? (it.real || it.name) + ' у поля так і не вийде? Приберемо зі списку кандидатів, записи з огляду лишаються в інструктора.' : it.name + ' — не беремо?' + ((it.joined || it.created) ? '\nДоступ видано ' + dm(d(it.joined || it.created)) + ' о ' + t(it.joined || it.created) + (it.by_name ? ', інструктор: ' + it.by_name : '') + ', 🚪 ' + it.doors + '.' : '') + '\nДоступ закриється одразу, бізнеси перейдуть інструктору.';
         var go = function (ok) {
           if (!ok) return; bt.disabled = true; haptic('medium');
           api('cand_decide', { username: u, yes: yes }).then(function (rr) { if (rr && rr.ok === false) throw new Error(rr.error); S.candDirty = true; try { tg.showAlert(rr.text); } catch (q) {} loadCand(); })
