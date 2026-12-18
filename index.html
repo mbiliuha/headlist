@@ -1820,7 +1820,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     if (ed) h += '<div class="sec"><h2>Нотатка</h2><div class="card"><textarea id="fNote" maxlength="800" placeholder="Що нового? Напр.: подзвонив, ЛПР просив набрати в пʼятницю"></textarea></div></div>' +
       '<button class="save" id="saveBtn">Зберегти</button><div class="msg" id="msg"></div>' +
       ('<div class="sec"><h2>' + (b.status === 'green' ? '📄 Договір' : isOpenSt(b.status) ? 'Перенести або змінити статус' : 'Змінити статус') + '</h2><div class="card"><div class="seg" id="stSeg">' +
-        (b.status === 'green' ? ((b.next_dt && (b.next_kind === 'meeting' || b.next_kind === 'callback') ? '<button data-s="green" data-move="1">🗓 Перенести ' + (b.next_kind === 'meeting' ? 'зустріч' : 'дзвінок') + '</button>' : '') + '<button data-s="red" data-annul="1">🚫 Анулювати договір</button>') :
+        (b.status === 'green' ? ((b.next_dt && (b.next_kind === 'meeting' || b.next_kind === 'callback') ? '<button data-s="green" data-done="1">✅ Виконано</button><button data-s="green" data-move="1">🗓 Перенести ' + (b.next_kind === 'meeting' ? 'зустріч' : 'дзвінок') + '</button>' : '') + '<button data-s="red" data-annul="1">🚫 Анулювати договір</button>') :
         (isOpenSt(b.status) ? '<button data-s="' + cls(b.status) + '" data-move="1">🗓 Перенести</button>' : '') + [['yellow', '🟡 Думає'], ['blue', '🔵 Зустріч'], ['white', '⚪ Вийти на ЛПР'], ['red', '🔴 Відпрац.']].map(function (x) { return '<button data-s="' + x[0] + '">' + x[1] + '</button>'; }).join('')) +
         '</div><div id="stForm" style="display:none">' +
         '<textarea id="stWhy" maxlength="800" placeholder="Що зʼясували і чому змінюєш статус"></textarea>' +
@@ -1913,10 +1913,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     }
     syncDirty();
     if (ed && $('#stSeg')) {
-      var pick = '';
+      var pick = '', pickDone = false;
       document.querySelectorAll('#stSeg button').forEach(function (bt) {
         bt.onclick = function () {
-          pick = bt.dataset.s; haptic();
+          pick = bt.dataset.s; pickDone = !!bt.dataset.done; haptic();
           document.querySelectorAll('#stSeg button').forEach(function (x) { x.classList.toggle('on', x === bt); });
           $('#stForm').style.display = ''; $('#stBtn').style.display = '';
           $('#stWhenF').style.display = pick === 'red' ? 'none' : '';
@@ -1924,11 +1924,12 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
           $('#stWhy').placeholder = b.status === 'green' ? 'Це договір. Чому анульовуємо: що сталось і що сказав клієнт' : pick === 'red' ? 'Чому відпрацьовано: що сказав власник' : bt.dataset.move ? 'Чому переносимо: що сказав ЛПР' : 'Що зʼясували і що робитимеш далі';
           $('#stBtn').textContent = bt.dataset.move ? 'Перенести' : bt.dataset.annul ? 'Анулювати договір' : 'Змінити статус';
           if (b.status === 'green' && bt.dataset.move) $('#stWhy').placeholder = 'Чому переносимо: що сказав клієнт';
+          if (pickDone) { $('#stWhenF').style.display = 'none'; $('#stWhy').placeholder = 'Що зробили: напр. налаштували NFC, все працює'; $('#stBtn').textContent = '✅ Виконано'; }   // 18.12: закрити зустріч/дзвінок по договору, статус лишається 🟢
           $('#stMsg').textContent = ''; $('#stMsg').className = 'msg';
           setTimeout(function () { try { $('#stBtn').scrollIntoView({ block: 'end', behavior: 'smooth' }); } catch (e) {} }, 30);   // форма зʼявляється нижче екрана — підкручуємо до неї
         };
       });
-      $('#stBtn').onclick = function () { setStatus(b, pick); };
+      $('#stBtn').onclick = function () { setStatus(b, pick, pickDone); };
     }
   }
   // історія: усі записи лишаються, різняться виглядом — дія агента (жирний заголовок), слова клієнта (рамка кольору статусу),
@@ -2022,8 +2023,9 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       }).catch(function (er) { sv.disabled = false; sv.textContent = 'Зберегти виправлення'; m.className = 'msg fxm err'; m.textContent = er && er.message && er.message.length > 8 ? er.message : errText(er); });
     };
   });
-  function setStatus(b, to) {
+  function setStatus(b, to, done) {
     var p = { id: b.id, status: to, note: $('#stWhy').value, when: $('#stWhen').value, far: $('#stFar').value };
+    if (done) { p.done = 1; p.when = ''; }
     var btn = $('#stBtn'), msg = $('#stMsg');
     var lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Зберігаю…'; msg.className = 'msg'; msg.textContent = '';
     apiW('status', p).then(function (r) {
