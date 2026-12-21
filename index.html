@@ -2023,15 +2023,18 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       }).catch(function (er) { sv.disabled = false; sv.textContent = 'Зберегти виправлення'; m.className = 'msg fxm err'; m.textContent = er && er.message && er.message.length > 8 ? er.message : errText(er); });
     };
   });
+  var stSureW = '';   // 21.12: дата далі ніж за 3 місяці — друге натискання з тим самим часом підтверджує
   function setStatus(b, to, done) {
     var p = { id: b.id, status: to, note: $('#stWhy').value, when: $('#stWhen').value, far: $('#stFar').value };
     if (done) { p.done = 1; p.when = ''; }
+    if (p.when && p.when === stSureW) p.sure = 1;
     var btn = $('#stBtn'), msg = $('#stMsg');
     var lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Зберігаю…'; msg.className = 'msg'; msg.textContent = '';
     apiW('status', p).then(function (r) {
       btn.disabled = false; btn.textContent = lbl;
       if (r && r.ok === false) {
         hn('error'); msg.className = 'msg err'; msg.textContent = r.error;
+        stSureW = r.sure ? p.when : '';
         if (r.far) { $('#stFarF').style.display = ''; $('#stFar').focus(); }
         return;
       }
