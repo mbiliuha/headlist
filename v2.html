@@ -447,6 +447,27 @@ body:has(#main input:focus) .tabsbar,body:has(#main textarea:focus) .tabsbar{dis
 .fold summary{min-height:44px;font-size:14.5px}
 .wq{gap:6px;padding:7px 0}.wq button{padding:7px 11px;min-height:36px;font-size:13px}
 #detail:has(#stSeg button.on) .nt{display:none}
+/* ── вирівнювання ── */
+header{min-height:58px}.ochips{padding-left:14px;padding-right:14px}
+.dtot{gap:7px}.dtot div{min-width:0;padding:10px 11px}.dtot b{margin:0 0 3px;white-space:nowrap}.dtot span{display:block;font-size:12.5px;line-height:1.3;white-space:nowrap}
+.list .dgrp,.list .gtitle{margin-left:2px;margin-right:2px;padding-left:0;padding-right:0}
+.dhd{align-items:center}.dhd b{margin-left:auto}.dhd .ded{order:1;margin:-6px 0;background:var(--bg2);border-radius:50%;width:40px;min-width:40px;padding:0}.dhd .nm{flex:0 1 auto}.dhd b{order:2}
+.lrow{padding-left:18px}.dflt button{white-space:nowrap;padding-left:6px;padding-right:6px}
+.tsum{line-height:1.5}.tnav{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);margin-bottom:6px}.tnav button{margin:0!important;flex:none}
+.os b{white-space:nowrap}.ocard .os{font-size:12.5px}.tag{display:inline-block;margin-right:7px}
+.form .msg{margin-left:0;margin-right:0}
+.dhead:has(.pill){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.dhead:has(.pill)>*{margin-top:0}.dhead:has(.pill)>:not(.pill):not(.next){flex:0 0 100%;text-align:left}.dhead .pill{margin:0}.dhead .next{top:0}
+.pqp .pchip{flex:1 1 auto;padding-left:6px;padding-right:6px}#detail .wq{display:grid;grid-template-columns:1fr 1fr}#detail .wq button{white-space:nowrap;padding-left:4px;padding-right:4px}
+#stForm #stWhy{height:64px}.crow2 button{white-space:nowrap}
+#stSeg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#stSeg.g button{--c:#0a78b6;--k:#0a669c}#stSeg.g [data-s=yellow]{--c:#e3a008;--k:#8a5a00}#stSeg.g [data-s=blue]{--c:#2f7df0;--k:#1f5fc4}#stSeg.g [data-s=white]{--c:#7c879d;--k:#535e76}#stSeg.g [data-s=red]{--c:#e0454c;--k:#c42b32}#stSeg.g [data-move]{--c:#0a78b6;--k:#0a669c}
+.dark #stSeg.g button{--k:color-mix(in srgb,var(--c) 55%,#fff)}
+.list .dayhd{padding-left:2px}.pcard>.citem:first-child{padding-top:0}
+@media (max-width:350px){.dtot div{padding:9px 8px}.dtot span{font-size:11px}.dtot b{font-size:15px}}
+#stSeg.g button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 7px;color:var(--text);transition:transform .12s}#stSeg.g button:active{transform:scale(.95)}
+#stSeg.g button i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;box-shadow:0 6px 12px -6px var(--c)}
+#stSeg.g button.on{background:var(--c);border-color:var(--c);color:#fff}#stSeg.g button.on i{background:#fff;color:var(--c);box-shadow:none}
+#stSeg.g [data-s=yellow]:not([data-move]) i{color:#3a2800}#stSeg.g [data-s=yellow]:not([data-move]).on{color:#2e2000}#stSeg.g [data-s=yellow]:not([data-move]).on i{color:#8a5a00}
 </style>
 </head>
 <body>
@@ -456,7 +477,7 @@ body:has(#main input:focus) .tabsbar,body:has(#main textarea:focus) .tabsbar{dis
     <div class="stats" id="stats"></div>
   </header>
   <div class="tabsbar">
-    <div class="tabs" id="tabs"><button class="tab on" data-tab="tasks"><i>🗂</i>Наработки</button><button class="tab" data-tab="day"><i>🗓</i>День</button><button class="tab" data-tab="all"><i>🏪</i>Усі бізнеси</button><button class="tab" data-tab="deals"><i>💰</i>Договори</button><button class="tab" data-tab="admin" id="tabAdmin" style="display:none">Доступи</button></div>
+    <div class="tabs" id="tabs"><button class="tab on" data-tab="tasks"><i>🗂</i>Наработки</button><button class="tab" data-tab="day"><i>🗓</i>День</button><button class="tab" data-tab="all"><i>📒</i>Усі бізнеси</button><button class="tab" data-tab="deals"><i>💰</i>Договори</button><button class="tab" data-tab="admin" id="tabAdmin" style="display:none">Доступи</button></div>
     <div id="offbar"></div>
   </div>
   <div id="main"><div class="spin">Завантаження…</div></div>
@@ -799,7 +820,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     function sumLine(list) {
       var d = 0, l = 0, inn = 0, ov = 0;
       list.forEach(function (a) { d += a.doors; l += a.lpr; if (a.open) inn++; ov += a.overdue || 0; });
-      return '<div class="tsum"><span class="tnav"><button class="tdp">‹</button>' + (isToday ? 'Сьогодні, ' : '') + wd(r.today) + ' ' + dm(r.today) + (isToday ? '' : '<button class="tdn">›</button>') + '</span> · 🚪 <b>' + d + '</b>/' + list.length * n.doors + ' · 🤝 <b>' + l + '</b>/' + list.length * n.lpr +
+      return '<div class="tsum"><span class="tnav"><button class="tdp">‹</button>' + (isToday ? 'Сьогодні, ' : '') + wd(r.today) + ' ' + dm(r.today) + (isToday ? '' : '<button class="tdn">›</button>') + '</span>🚪 <b>' + d + '</b>/' + list.length * n.doors + ' · 🤝 <b>' + l + '</b>/' + list.length * n.lpr +
         (inn ? ' · <b class="g">● ' + inn + ' у дверях</b>' : '') + (ov ? ' · <b class="r">⏰ ' + ov + '</b>' : '') + '</div>' + prepSum(list);
     }
     // підготовка до переговорів: хто готовий на найближчий день + 30-денна статистика «з підготовкою / без»
@@ -1180,7 +1201,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     else meta.push(ico + ' ' + e.kind);
     var sb = e.status_before && e.status_before !== e.status_after ? (ST[e.status_before] || e.status_before) + ' → ' : '';
     if (e.status_after) meta.push(sb + (ST[e.status_after] || e.status_after));
-    if (e.next_dt && e.status_after !== 'red' && e.status_after !== 'green') meta.push('↪ ' + wd(d(e.next_dt)) + ' ' + dm(d(e.next_dt)) + ' ' + t(e.next_dt));
+    if (e.next_dt && e.status_after !== 'red' && e.status_after !== 'green') meta.push('↪ ' + wd(d(e.next_dt)) + ' ' + dm(d(e.next_dt)) + ' ' + t(e.next_dt));
     if (e.by) meta.push('від @' + e.by);
     if (e.mate) meta.unshift('👤 ' + e.mate);
     if (e.with && e.with.length) meta.push('👥 разом з ' + e.with.join(', '));
@@ -1365,7 +1386,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     var ed = r.editable, month = String(r.today || '').slice(0, 7), owe = 0, zpw = 0, zpm = 0;
     r.items.forEach(function (it) { (it.deal ? it.deal.lines : []).forEach(function (l) { if (!l.paid) owe += l.sum; else if (!l.zp) zpw += l.sum; else if (String(l.zp).slice(0, 7) === month) zpm += l.sum; }); });
     var nos = r.items.filter(function (it) { return !(it.deal && it.deal.lines && it.deal.lines.length); }).length;
-    var h = '<div class="dtot"><div>⏳ Чекаю оплату<b>' + money(owe) + '</b>' + (nos ? '<i>+ ' + nos + ' без сум</i>' : '') + '</div><div>💵 Чекаю ЗП<b>' + money(zpw) + '</b></div><div>✅ ЗП за місяць<b>' + money(zpm) + '</b></div></div>';
+    var h = '<div class="dtot"><div><b>' + money(owe) + '</b><span>Чекаю оплату</span>' + (nos ? '<i>+ ' + nos + ' без сум</i>' : '') + '</div><div><b>' + money(zpw) + '</b><span>Чекаю ЗП</span></div><div><b>' + money(zpm) + '</b><span>ЗП за місяць</span></div></div>';
     if (!r.items.length) { bx.innerHTML = h + '<div class="empty">Договорів 🟢 поки немає.</div>'; return; }
     var G = { pay: [], zp: [], done: [] };
     r.items.forEach(function (it) { G[dealGroup(it)].push(it); });
@@ -1530,9 +1551,9 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     if (wait) {
       h += '<div class="pcard"><div class="cbig">' + esc(wait.name) + '</div>' + qrHtml(wait.link) + '' +
         '<div class="chint">Дай кандидату відсканувати QR камерою свого телефона — відкриється бот, далі «Почати» — і одразу свій хед-лист.</div>' +
-        '<div class="crow2"><button id="cShare">📤 Надіслати посилання</button><button id="cCopy">📋 Копіювати</button></div></div>';
+        '<div class="crow2"><button id="cShare">📤 Надіслати</button><button id="cCopy">📋 Копіювати</button></div></div>';
     }
-    h += '<div class="pcard"><input class="pin" id="cName" maxlength="40" placeholder="Імʼя НОВОГО кандидата (необовʼязково)"></div>' +
+    h += '<div class="pcard"><input class="pin" id="cName" maxlength="40" placeholder="Імʼя нового кандидата"></div>' +
       '<button class="pbtn" id="cNew">＋ ' + (r.items.length ? 'Ще один кандидат' : 'Новий кандидат') + '</button>';
     if (r.items.length) h += '<div class="pcard">' + r.items.map(function (x) {
       var dec = (x.st === 'in' || x.st === 'off') && !x.hire, goB = x.st === 'hold' && S.me && (S.me.me.username === x.by || S.me.me.role === 'owner');
@@ -1973,7 +1994,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       '<button class="save" id="saveBtn" hidden>Зберегти нотатку</button><div class="msg" id="msg">' + (S.flash && S.flash.id === b.id && Date.now() - S.flash.t < 6000 ? esc(S.flash.s) : '') + '</div>';
     if (ed) hSt = ('<div class="sec"><h2>' + (b.status === 'green' ? '📄 Договір' : isOpenSt(b.status) ? 'Перенести або змінити статус' : 'Змінити статус') + '</h2><div class="card"><div class="seg' + (b.status === 'green' ? '' : ' g') + '" id="stSeg">' +
         (b.status === 'green' ? ((b.next_dt && (b.next_kind === 'meeting' || b.next_kind === 'callback') ? '<button data-s="green" data-done="1">✅ Виконано</button><button data-s="green" data-move="1">🗓 Перенести ' + (b.next_kind === 'meeting' ? 'зустріч' : 'дзвінок') + '</button>' : '') + '<button data-s="red" data-annul="1">🚫 Анулювати договір</button>') :
-        (isOpenSt(b.status) ? '<button data-s="' + cls(b.status) + '" data-move="1"><i>🗓</i>Перенести</button>' : '') + [['yellow', '🟡', 'Думає'], ['blue', '🔵', 'Зустріч'], ['white', '⚪', 'На ЛПР'], ['red', '🔴', 'Відпрац.']].filter(function (x) { return x[0] !== b.status; }).map(function (x) { return '<button data-s="' + x[0] + '"><i>' + x[1] + '</i>' + x[2] + '</button>'; }).join('')) +
+        (isOpenSt(b.status) ? '<button data-s="' + cls(b.status) + '" data-move="1"><i><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 15.2h5M12.6 13l2.2 2.2-2.2 2.2"/></svg></i>Перенести</button>' : '') + [['yellow', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3.2 2"/></svg>', 'Думає'], ['blue', '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.4 2.6-5.6 6-5.6s6 2.2 6 5.6M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.6 14.5c2.1.8 3.4 2.6 3.4 5"/></svg>', 'Зустріч'], ['white', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.8 3-6.2 7-6.2s7 2.4 7 6.2"/></svg>', 'На ЛПР'], ['red', '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', 'Відпрац.']].filter(function (x) { return x[0] !== b.status; }).map(function (x) { return '<button data-s="' + x[0] + '"><i>' + x[1] + '</i>' + x[2] + '</button>'; }).join('')) +
         '</div><div id="stForm" style="display:none">' +
         '<textarea id="stWhy" maxlength="800" placeholder="Що зʼясували і чому змінюєш статус"></textarea>' +
         '<div class="field" id="stWhenF"><label>Коли</label><input id="stWhen" enterkeyhint="done" autocomplete="off" placeholder="напр. завтра 11:00 або пт 15:30"></div>' + quickWhen('stWhen') +
