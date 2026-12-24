@@ -492,6 +492,9 @@ header{min-height:58px}.ochips{padding-left:14px;padding-right:14px}
 @keyframes nyb{50%{opacity:.35}}
 #ny .bl{animation:nyb 1.8s ease-in-out infinite}#ny .bl.o{animation-delay:.9s}
 .ny body::before{background:radial-gradient(circle at 8% 6%,rgba(196,43,50,calc(var(--ha)*.8)),transparent 42%),radial-gradient(circle at 95% 30%,rgba(19,122,75,var(--ha)),transparent 42%),radial-gradient(circle at 12% 88%,rgba(19,122,75,var(--ha)),transparent 42%),radial-gradient(circle at 92% 94%,rgba(242,183,5,calc(var(--ha)*.8)),transparent 38%)}
+/* сніг рухається під нижнім меню: без розмиття, щоб старі телефони не гальмували */
+.ny .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
+@media (max-width:374px){#ny b{font-size:15px}#ny span{font-size:12px}}
 @media (prefers-reduced-motion:reduce){#nysnow i{animation:none;top:auto}#ny .bl{animation:none}}
 </style>
 </head>
@@ -729,22 +732,31 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   }
 
   // ── завантаження ──
-  // ── святкове оформлення: лише для одного користувача (звіряємо за відбитком імені) і лише до 8 січня ──
+  // ── святкове оформлення для всіх, саме вимикається 8 січня ──
   var NYT = 0;
-  function nyHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // кличний відмінок імені: Софія → Софіє, Андрій → Андрію, Михайло → Михайле
+  function nyName(w) {
+    var x = { 'Кандидат': '', 'Стажер': '', 'Власник': '', 'Ігор': 'Ігорю', 'Олег': 'Олеже', 'Маруся': 'Марусю', 'Любов': 'Любове' };
+    if (w in x) return x[w];
+    if (/[йь]$/.test(w)) return w.slice(0, -1) + 'ю';
+    if (/а$/.test(w)) return w.slice(0, -1) + 'о';
+    if (/я$/.test(w)) return w.slice(0, -1) + (/[іїаеоу]я$/.test(w) ? 'є' : 'е');
+    if (/о$/.test(w)) return w.slice(0, -1) + 'е';
+    return /к$/.test(w) ? w + 'у' : /[бвгґджзлмнпрстфхцчшщ]$/.test(w) ? w + 'е' : w;
+  }
   function festive(me) {
-    var on = nyHash('hl:' + me.me.username) === 2903529520 && Date.now() < Date.UTC(2027, 0, 7, 22), root = document.documentElement;
+    var on = Date.now() < Date.UTC(2027, 0, 7, 22), root = document.documentElement;
     root.classList.toggle('ny', on);
     if (!on) { clearInterval(NYT); NYT = 0; ['#ny', '#nysnow'].forEach(function (q) { if ($(q)) $(q).remove(); }); return; }
     if ($('#ny')) return;
-    var n = String(me.me.name || '').split(' ')[0].replace(/й$/, 'ю'), k = 0, g = '', s = '', c = ['#ff5a5f', '#ffd166', '#6fe3a5', '#7cc4ff'];
+    var n = nyName(String(me.me.name || '').trim().split(' ')[0]), k = 0, g = '', s = '', c = ['#ff5a5f', '#ffd166', '#6fe3a5', '#7cc4ff'];
     var T = [['Вітаємо з прийдешніми святами' + (n ? ', ' + n : '') + '!', '🎄'], ['Merry Christmas!', '🎅'], ['Веселого Різдва!', '⭐'], ['Happy New Year 2027!', '🥂'], ['З Новим роком!', '🎁']];
     for (var i = 0; i < 12; i++) { var x = 14 + i * 28.4, y = 7 + 9 * Math.sin(Math.PI * ((i + .5) % 4) / 4); g += '<g class="bl' + (i % 2 ? ' o' : '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 6).toFixed(1) + '" r="4" fill="' + c[i % 4] + '"/></g>'; }
     for (i = 0; i < 16; i++) s += '<i style="left:' + (i * 37 % 100) + '%;font-size:' + (10 + i * 5 % 11) + 'px;opacity:' + (.45 + i % 4 * .12).toFixed(2) + ';animation-duration:' + (11 + i * 7 % 12) + 's;animation-delay:-' + (i * 5 % 19) + 's">&#10052;&#65038;</i>';
     document.querySelector('header .row').insertAdjacentHTML('afterend', '<div id="ny"><svg class="gl" viewBox="0 0 340 32" preserveAspectRatio="none"><path d="M0 4Q57 24 114 4T227 4T340 4" fill="none" stroke="#0a2d23" stroke-width="1.6"/>' + g + '</svg><b></b><em></em><span>Тепла, здоровʼя і щедрих договорів у новому році</span></div>');
     document.body.insertAdjacentHTML('beforeend', '<div id="nysnow">' + s + '</div>');
     var el = $('#ny'), put = function () { el.querySelector('b').textContent = T[k][0]; el.querySelector('em').textContent = T[k][1]; };
-    var next = function () { k = (k + 1) % T.length; el.classList.add('sw'); setTimeout(function () { put(); el.classList.remove('sw'); }, 350); };
+    var next = function () { var b = el.querySelector('b'); b.style.minHeight = b.offsetHeight + 'px'; k = (k + 1) % T.length; el.classList.add('sw'); setTimeout(function () { put(); el.classList.remove('sw'); }, 350); };
     put(); NYT = setInterval(next, 6000); el.onclick = next;
   }
   function applyMe(me) {
