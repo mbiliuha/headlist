@@ -902,7 +902,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   var STC = { blue: 'var(--blue)', yellow: 'var(--yellow)', white: 'var(--gray)', green: 'var(--green)', red: 'var(--red)' };
   function debtStrip(l) {
     if (!l.length) return '';
-    return '<button type="button" class="n7strip" id="n7strip">🔥 Борги: ' + l.length + '<span>найдавніший ' + dn(Math.max.apply(null, l.map(function (x) { return x.d; }))) + '</span><i>›</i></button>';
+    return '<button type="button" class="n7strip" id="n7strip">🔥 Прострочені: ' + l.length + '<span>найдавніша ' + dn(Math.max.apply(null, l.map(function (x) { return x.d; }))) + '</span><i>›</i></button>';
   }
   var DF = null, DOK = '';   // відкрита форма боргу: { id, q, res, text, when, far, err }
   var DQ = { call: ['Що відповів клієнт?', 'Наприклад: забув про зустріч, готовий завтра після обіду'], move: ['Чому переносимо і про що домовились?', 'Наприклад: власник у відрядженні, чекає мене після повернення'], no: ['Чому клієнт відмовив?', 'Наприклад: каже, що сайт робить племінник, доробить до весни'] };
@@ -921,8 +921,8 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   function debtView() {
     var l = debtList(), ed = S.data.editable !== false, ok = DOK; DOK = '';
     var h = '<div class="n7wr"><button type="button" class="n7b" id="n7back">‹ Наработки</button>' + (ok ? '<div class="n7ok">' + esc(ok) + '</div>' : '');
-    if (!l.length) return h + '<div class="empty">✅ Боргів немає</div></div>';
-    h += '<div class="n7hh">🔥 Борги: ' + l.length + '<span>спершу зустрічі</span></div>';
+    if (!l.length) return h + '<div class="empty">✅ Прострочених немає</div></div>';
+    h += '<div class="n7hh">🔥 Прострочені: ' + l.length + '<span>спершу зустрічі</span></div>';
     return h + l.map(function (x) {
       var b = x.b, op = DF && DF.id === b.id, ph = digits(b.lpr_phone);
       return '<div class="n7it" data-n7="' + esc(b.id) + '" style="--c:' + (STC[b.status] || STC.white) + '"><div class="n7r"><b>' + esc(b.name) + (b.who ? ' <span class="n7n">· ' + esc(b.who) + '</span>' : '') + '</b><span class="n7l">⏰ ' + dn(x.d) + (x.nt ? ' без часу' : '') + '</span></div>' +
@@ -938,7 +938,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     [['#n7txt', 'text'], ['#n7when', 'when'], ['#n7far', 'far']].forEach(function (x) { var i = $(x[0]); if (i) i.oninput = function () { DF[x[1]] = i.value; fix(); }; });
     document.querySelectorAll('[data-n7r]').forEach(function (bt) { bt.onclick = function () { DF.res = bt.dataset.n7r; DF.err = ''; haptic(); drawDebts(); }; });
     if ($('#n7x')) $('#n7x').onclick = function () { DF = null; haptic(); drawDebts(); };
-    if ($('#n7nbt')) $('#n7nbt').onclick = function () { DF = null; DOK = '📵 Не взяв трубку. Борг лишається.'; haptic(); drawDebts(); };
+    if ($('#n7nbt')) $('#n7nbt').onclick = function () { DF = null; DOK = '📵 Не взяв трубку. Лишається в прострочених.'; haptic(); drawDebts(); };
     if ($('#n7save')) $('#n7save').onclick = debtSave;
     document.querySelectorAll('.n7it[data-n7]').forEach(function (it) { it.onclick = function (ev) {
       var q = ev.target.closest('[data-n7q]'), b = S.data.businesses.filter(function (x) { return x.id === it.dataset.n7; })[0];
@@ -988,12 +988,12 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   }
   function drawODebts() {
     var A1 = ND.r.agents, mx = Math.max.apply(null, [1].concat(A1.map(function (a) { return a.l.length; })));
-    var h = '<div class="n7wr"><div class="n7h">Борги команди<small>' + esc(S.offNm) + ' · натисни на агента, потім на бізнес</small></div><div class="n7key">' + NC.map(function (k) { return '<button type="button" data-f="' + k[0] + '"' + (ND.f === k[0] ? ' class="on"' : '') + '><i style="background:' + k[1] + '"></i>' + k[2] + '</button>'; }).join('') + '</div>';
+    var h = '<div class="n7wr"><div class="n7h">Прострочені команди<small>' + esc(S.offNm) + ' · натисни на агента, потім на бізнес</small></div><div class="n7key">' + NC.map(function (k) { return '<button type="button" data-f="' + k[0] + '"' + (ND.f === k[0] ? ' class="on"' : '') + '><i style="background:' + k[1] + '"></i>' + k[2] + '</button>'; }).join('') + '</div>';
     h += A1.map(function (a) {
       var n = a.l.length, op = ND.o === a.u, sh = a.l.filter(function (x) { return !ND.f || x[2] === ND.f; });
-      return '<div class="n7ag"><button type="button" class="h" data-a="' + esc(a.u) + '" aria-expanded="' + op + '"><div class="n7r"><b>' + esc(a.name) + '</b><span class="n7num">' + (n || '✅') + '</span></div><div class="n7n">' + (n ? 'Найдавніший висить ' + dn(Math.max.apply(null, a.l.map(function (x) { return x[3]; }))) : 'Боргів немає') + '</div>' +
+      return '<div class="n7ag"><button type="button" class="h" data-a="' + esc(a.u) + '" aria-expanded="' + op + '"><div class="n7r"><b>' + esc(a.name) + '</b><span class="n7num">' + (n || '✅') + '</span></div><div class="n7n">' + (n ? 'Найдавніший висить ' + dn(Math.max.apply(null, a.l.map(function (x) { return x[3]; }))) : 'Прострочених немає') + '</div>' +
         (n ? '<div class="n7bar">' + NC.map(function (k) { var c = a.l.filter(function (x) { return x[2] === k[0]; }).length; return c ? '<i class="' + k[0] + (ND.f && ND.f !== k[0] ? ' dim' : '') + '" style="width:' + (c / mx * 100).toFixed(1) + '%">' + c + '</i>' : ''; }).join('') + '</div>' : '') + '</button>' +
-        (op ? sh.map(function (x) { return '<button type="button" class="n7bz" data-b="' + esc(x[0]) + '" style="--c:' + NC.filter(function (k) { return k[0] === x[2]; })[0][1] + '"><span>' + esc(x[1]) + (x[5] ? '<small>«' + esc(x[5]) + '»</small>' : '') + '</span><span class="n7l">' + dn(x[3]) + (x[4] ? '<br>без часу' : '') + '</span><u>›</u></button>'; }).join('') + (n && !sh.length ? '<div class="n7n">Таких боргів немає</div>' : '') : '') + '</div>';
+        (op ? sh.map(function (x) { return '<button type="button" class="n7bz" data-b="' + esc(x[0]) + '" style="--c:' + NC.filter(function (k) { return k[0] === x[2]; })[0][1] + '"><span>' + esc(x[1]) + (x[5] ? '<small>«' + esc(x[5]) + '»</small>' : '') + '</span><span class="n7l">' + dn(x[3]) + (x[4] ? '<br>без часу' : '') + '</span><u>›</u></button>'; }).join('') + (n && !sh.length ? '<div class="n7n">Таких немає</div>' : '') : '') + '</div>';
     }).join('');
     if (!A1.length) h += '<div class="empty">Поки немає агентів.</div>';
     $('#main').innerHTML = h + '</div>';
@@ -1166,7 +1166,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       var list = inOff(sel === '*' ? (offs[0] ? offs[0].id : '') : sel);
       list.sort(function (x, y) { return (y.open ? 1 : 0) - (x.open ? 1 : 0) || y.doors - x.doors || String(x.name).localeCompare(String(y.name)); });
       var oid = sel === '*' ? (offs[0] ? offs[0].id : '') : sel;
-      h += sumLine(list, r.debts && offs.length ? '<div class="n7two"><button type="button" id="n7nums">📊 Цифри офісу</button><button type="button" id="n7debts">🔥 Борги <span>' + (r.debts[oid] || 0) + '</span></button></div>' : '') + '<div class="gbox">' + list.map(function (a) { return gRow(a); }).join('') +
+      h += sumLine(list, r.debts && offs.length ? '<div class="n7two"><button type="button" id="n7nums">📊 Цифри офісу</button><button type="button" id="n7debts">🔥 Прострочені <span>' + (r.debts[oid] || 0) + '</span></button></div>' : '') + '<div class="gbox">' + list.map(function (a) { return gRow(a); }).join('') +
         (list.length ? '<div class="glegend">Квадрат — одні двері по порядку в кольорі результату · ☕ — перерва від 20 хв · пунктир — скільки до норми · рамка — зараз у дверях</div>' : '<div class="empty">Поки немає агентів.</div>') + '</div>';
     }
     if (!ag.length) h += '<div class="empty">Поки немає агентів.</div>';
