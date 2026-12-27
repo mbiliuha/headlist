@@ -1140,27 +1140,11 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       var d = 0, l = 0, inn = 0, ov = 0;
       list.forEach(function (a) { d += a.doors; l += a.lpr; if (a.open) inn++; ov += a.overdue || 0; });
       return '<div class="tsum"><span class="tnav"><button class="tdp">‹</button>' + (isToday ? 'Сьогодні, ' : '') + wd(r.today) + ' ' + dm(r.today) + (isToday ? '' : '<button class="tdn">›</button>') + '</span>🚪 <b>' + d + '</b>/' + list.length * n.doors + ' · 🤝 <b>' + l + '</b>/' + list.length * n.lpr +
-        (inn ? ' · <b class="g">● ' + inn + ' у дверях</b>' : '') + (ov ? ' · <b class="r">⏰ ' + ov + '</b>' : '') + '</div>' + (two || '') + prepSum(list);
+        (inn ? ' · <b class="g">● ' + inn + ' у дверях</b>' : '') + (ov ? ' · <b class="r">⏰ ' + ov + '</b>' : '') + '</div>' + (two || '');
     }
-    // підготовка до переговорів: хто готовий на найближчий день + 30-денна статистика «з підготовкою / без»
+    // підготовка до переговорів: 🎯 біля офісу й агента на найближчий день
     var pDay = r.prep_date || r.today, nowHM = nowKyiv().slice(11, 16), pLate = pDay === r.today ? true : nowHM >= '21:00';
     function prepCls(p) { return !p ? '' : p[0] >= p[1] ? 'g' : pLate ? 'r' : 'm'; }
-    function prepSum(list) {
-      var dn = 0, tot = 0, who = [], w = [0, 0, 0, 0];
-      list.forEach(function (a) {
-        if (a.prep) { dn += a.prep[0]; tot += a.prep[1]; if (a.prep[0] < a.prep[1]) who.push(String(a.name).split(' ')[0] + ' ' + a.prep[0] + '/' + a.prep[1]); }
-        (a.pw || []).forEach(function (v, i) { w[i] += v; });
-      });
-      if (!tot && !w[0]) return '';
-      var h = '<div class="psum">';
-      if (tot) h += '<div>🎯 Підготовка на ' + (pDay === r.today ? 'сьогодні' : wd(pDay) + ' ' + dm(pDay)) + ': <b class="' + (dn >= tot ? 'g' : pLate ? 'r' : '') + '">' + dn + ' з ' + tot + '</b>' +
-        (who.length ? '<small>не готові: ' + esc(who.join(' · ')) + '</small>' : '<small>усі готові ✅</small>') + '</div>';
-      if (w[0]) {
-        var np = w[0] - w[1], pc = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; };
-        h += '<div class="pst">За 30 днів зустрічей: <b>' + w[0] + '</b>, з підготовкою <b>' + pc(w[1], w[0]) + '</b><br>Договір: з підготовкою <b class="g">' + pc(w[2], w[1]) + '</b> (' + w[2] + '/' + w[1] + ') · без — <b>' + pc(w[3], np) + '</b> (' + w[3] + '/' + np + ')</div>';
-      }
-      return h + '</div>';
-    }
     var h = '';
     if (S.multiOff) h += '<div class="ochips">' + [{ id: '*', name: 'Усі' }].concat(offs).map(function (o) {
       return '<button data-o="' + esc(o.id) + '"' + (o.id === sel ? ' class="on"' : '') + '>' + esc(o.code || o.name) + '</button>'; }).join('') + '</div>';
