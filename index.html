@@ -537,6 +537,9 @@ header{min-height:58px}.ochips{padding-left:14px;padding-right:14px}
 #stGo{flex:none;border:0;border-radius:11px;background:var(--btn);color:#fff;font:600 14px Onest,sans-serif;min-height:38px;padding:0 14px;cursor:pointer}#stGo:disabled{opacity:.5}#stGo[hidden]{display:none}
 body:has(#n7txt) .tabsbar{display:none!important}
 .n7pr p{margin:3px 0 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.n7pr p i{font-style:normal;color:var(--text2)}.n7pr p.r{color:var(--red-t)}.n7pr p.o{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#detail.n7kb{padding-bottom:60vh}
+.n7pen{width:15px;height:15px;margin-left:7px;vertical-align:-1px;fill:none;stroke:var(--hint);stroke-width:2;stroke-linejoin:round}#nmT{cursor:pointer}#nmT[hidden],.n7nm[hidden]{display:none}.n7nm{display:flex;gap:8px;align-items:center}.n7nm input{flex:1;min-width:0;box-sizing:border-box;height:40px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:0 12px}.n7nm button{flex:none;height:40px;border:0;border-radius:12px;background:var(--btn);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:0 14px}#nmMsg{margin:4px 0 0}
+.n7nl{padding:8px 0 10px}.n7nl .ctlpr{font-family:inherit}#nlForm .field{padding-left:0;padding-right:0}#nlForm .save{width:100%;margin:10px 0 0}#nlForm .msg{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -659,6 +662,23 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
   document.addEventListener('touchend', function () { setTimeout(syncSwipe, 30); }, { passive: true });
   try { new MutationObserver(syncSwipe).observe(document.getElementById('detail'), { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
   setTimeout(syncSwipe, 300);
+  // клавіатура телефона закривала поле внизу шторки: поки пишуть, даємо місце знизу й піднімаємо поле над клавіатурою
+  var kbT = [];
+  function kbField() { var a = document.activeElement; return a && a.closest && a.closest('#detail') && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|file|date|time|datetime-local)$/.test(a.type))) ? a : null; }
+  function kbLift() {
+    var d = document.getElementById('detail'), a = kbField(); if (!d) return;
+    d.classList.toggle('n7kb', !!a); if (!a) return;
+    var vv = window.visualViewport, H = window.innerHeight, top = vv ? vv.offsetTop : 0, bot = vv ? top + vv.height : H;
+    if (bot > H - 120) bot = Math.min(bot, H * .5);   // висоту клавіатури не повідомили — вважаємо, що видно верхню половину
+    top = Math.max(top, d.getBoundingClientRect().top) + 24;
+    var q = a.getBoundingClientRect(), h = Math.min(q.height, 90);
+    if (q.top < top || q.top + h > bot - 70) d.scrollTop += q.top - Math.max(top, (top + bot) / 2 - h);
+  }
+  function kbSoon() { kbT.forEach(clearTimeout); kbT = [60, 350, 700].map(function (t) { return setTimeout(kbLift, t); }); }
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+    document.addEventListener('focusin', kbSoon); document.addEventListener('focusout', kbSoon);
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (kbField()) kbSoon(); });
+  }
 
   function api(action, p) {
     if (DEMO) return Promise.resolve(demo(action, p));
@@ -2249,7 +2269,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     if (b.next_dt && (isOpenSt(b.status) || b.status === 'green')) next = '<div class="next' + (b.overdue ? ' over' : '') + '">' + (b.overdue ? '⏰ Прострочено: ' : '↪ ') +
       (b.next_kind === 'meeting' ? 'зустріч ' : b.next_kind === 'payment' ? '💰 дзвінок щодо оплати ' : b.next_kind === 'retry' ? '🔁 повторний дзвінок після «нбт» ' : b.status === 'yellow' ? 'передзвон «думає» ' : 'вийти на ЛПР ') + wd(d(b.next_dt)) + ' ' + dm(d(b.next_dt)) + ' ' + t(b.next_dt) + (b.deferred ? ' · відкладено: ' + esc(b.deferred) : '') + '</div>';
     var phone = b.lpr_phone ? '<a class="callbtn big" id="callBtn" href="tel:+' + esc(digits(b.lpr_phone)) + '">📞 Дзвонити' + (b.lpr_name ? ': ' + esc(b.lpr_name) : '') + '</a>' : '';
-    var h = '<div class="dhead"><button class="back" id="bk">‹ Назад</button><h1>' + esc(b.name) + '</h1>' +
+    var h = '<div class="dhead"><button class="back" id="bk">‹ Назад</button>' + (ed ? '<h1 id="nmT" role="button" aria-label="Змінити назву">' + esc(b.name) + '<svg class="n7pen" viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z"/></svg></h1><div class="n7nm" id="nmE" hidden><input id="fName" maxlength="120" enterkeyhint="done" autocomplete="off" aria-label="Назва бізнесу" value="' + esc(b.name) + '"><button type="button" id="nmGo">Зберегти</button></div><div class="msg err" id="nmMsg" hidden></div>' : '<h1>' + esc(b.name) + '</h1>') +
       '<span class="pill"><span class="dot s-' + cls(b.status) + '" style="margin:0"></span>' + esc(ST[b.status || ''] || '') + (b.status === 'red' ? (b.red_kind === 'exhausted' ? ' · пробити неможливо' : b.red_kind === 'closed' ? ' · бізнес закрився' : b.red_kind === 'meeting' ? ' · відмова від зустрічі (тел.)' : ' · відмова ЛПР') : '') + '</span>' + next +
       (b.last_comment ? '<div class="lc">💬 ' + esc(b.last_comment) + '</div>' : '') +
       (b.queued ? '<div class="msg" style="margin:8px 0 0">⏳ Є невідправлені зміни — підуть самі, коли зʼявиться звʼязок.</div>' : '') + '</div>';
@@ -2259,9 +2279,10 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     if (S.me && S.me.me && S.me.me.cprep && (r.cprep || (b.status === 'white' && b.lpr_phone))) acts += '<button class="actb" id="cpEdit">📋 План дзвінка' + (r.cprep ? ' ✓' : '') + '</button>';
     if (acts) hHead += '<div class="acts' + (phone && acts.split('id=').length > 3 ? ' w3' : '') + '">' + acts + '</div>';
     hPrep += h; h = fo('c') + '👤 Контакт<span>' + esc([b.lpr_name, b.lpr_phone && phoneFmt(b.lpr_phone)].filter(Boolean).join(' · ') || 'ще немає') + '</span></summary><div class="card">' +
-      '<div class="field"><label>Назва</label><input id="fName" enterkeyhint="done" autocomplete="off" value="' + esc(b.name) + '"' + (ed ? '' : ' disabled') + '></div>' +
       '<div class="field"><label>ЛПР</label><input id="fLpr" enterkeyhint="done" autocomplete="off" value="' + esc(b.lpr_name) + '" placeholder="імʼя"' + (ed ? '' : ' disabled') + '></div>' +
-      '<div class="field"><label>Телефон</label><input id="fPhone" type="tel" inputmode="tel" enterkeyhint="done" autocomplete="off" value="' + esc(b.lpr_phone) + '" placeholder="380…"' + (ed ? '' : ' disabled') + '></div>' + (ed ? '<button class="save" id="saveBtn2" hidden>Зберегти зміни</button>' : '') + '</div>';
+      '<div class="field"><label>Телефон</label><input id="fPhone" type="tel" inputmode="tel" enterkeyhint="done" autocomplete="off" value="' + esc(b.lpr_phone) + '" placeholder="380…"' + (ed ? '' : ' disabled') + '></div>' +
+      (ed && b.lpr_phone ? '<div class="n7nl"><button type="button" class="ctlpr" id="nlBtn">Це не ЛПР</button><div id="nlForm" hidden><div class="field"><label>Хто це</label><input id="nlRole" maxlength="40" autocomplete="off" placeholder="заступник, адмін…"></div><div class="field"><label>Імʼя</label><input id="nlName" maxlength="80" autocomplete="off" value="' + esc(b.lpr_name) + '"></div><button type="button" class="save" id="nlGo">Перенести в контакти</button><div class="msg" id="nlMsg"></div></div></div>' : '') +
+      (ed ? '<button class="save" id="saveBtn2" hidden>Зберегти зміни</button>' : '') + '</div>';
     // ☎️ контакти, що не ЛПР (адмін, керуюча, директор…): дзвінок і «Це ЛПР»
     if (r.contacts && r.contacts.length) h += '<h2>Контакти (не ЛПР)</h2><div class="card">' + r.contacts.map(function (c, i) {
       return '<div class="field ctrow"><div style="flex:1;min-width:0"><div><b>' + esc(c.role || 'контакт') + '</b>' + (c.name ? ' ' + esc(c.name) : '') + '</div><div style="color:var(--hint);font-size:14px">+' + esc(digits(c.phone)) + '</div></div>' +
@@ -2298,7 +2319,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     // кнопки «Зберегти» зʼявляються лише тоді, коли є що зберігати
     if (ed) {
       $('#fNote').addEventListener('input', function () { $('#saveBtn').hidden = !this.value.trim(); });
-      ['fName', 'fLpr', 'fPhone'].forEach(function (k) { $('#' + k).addEventListener('input', function () { $('#saveBtn2').hidden = !['fName', 'fLpr', 'fPhone'].some(function (q) { return $('#' + q).value !== $('#' + q).defaultValue; }); }); });
+      ['fLpr', 'fPhone'].forEach(function (k) { $('#' + k).addEventListener('input', function () { $('#saveBtn2').hidden = !['fLpr', 'fPhone'].some(function (q) { return $('#' + q).value !== $('#' + q).defaultValue; }); }); });
     }
     if ($('#saveBtn2')) $('#saveBtn2').onclick = function () { if ($('#saveBtn').disabled) return; save(b); var m = $('#msg'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     if ($('#takeBtn')) $('#takeBtn').onclick = function () {
@@ -2337,6 +2358,38 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
       if (!(tg && tg.platform && tg.platform !== 'unknown') || DEMO) { location.href = 'tel:+' + digits(c.phone); return; }
       haptic('medium'); api('call', { id: b.id, ct: +a.dataset.ctcall }).then(function () { callToast(digits(c.phone)); }).catch(function (e) { try { tg.showAlert(errText(e)); } catch (x) {} });
     }; });
+    if ($('#nmT')) {   // назва: натиснув угорі картки — і правиш на місці
+      var nmI = $('#fName'), nmShow = function (on) { $('#nmT').hidden = on; $('#nmE').hidden = !on; $('#nmMsg').hidden = true; };
+      var nmErr = function (x) { var m = $('#nmMsg'); m.hidden = false; m.textContent = x; $('#nmGo').disabled = false; };
+      $('#nmT').onclick = function () { haptic(); nmShow(true); nmI.focus(); nmI.setSelectionRange(nmI.value.length, nmI.value.length); };
+      $('#nmGo').onclick = function () {
+        var v = nmI.value.trim(), go = this;
+        if (v === b.name) { nmI.value = nmI.defaultValue; nmShow(false); return; }
+        if (v.length < 2) return nmErr('Назва закоротка.');
+        haptic(); go.disabled = true;
+        apiW('update', { id: b.id, name: v }).then(function (x) {
+          if (x && x.ok === false) return nmErr(x.error || 'Не вдалося зберегти');
+          hn('success'); go.disabled = false; b.name = v; nmI.defaultValue = nmI.value = v; $('#nmT').firstChild.nodeValue = v; nmShow(false);
+          var i = bizIx(b.id); if (i >= 0) S.data.businesses[i].name = v;
+          S.stale = true; cacheList(); delete BIZ[b.id];
+        }).catch(function (e) { nmErr(errText(e)); });
+      };
+      nmI.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#nmGo').click(); } };
+      nmI.onblur = function () { setTimeout(function () { if (nmI.isConnected && nmI.value === nmI.defaultValue && document.activeElement !== nmI) nmShow(false); }, 150); };
+    }
+    if ($('#nlBtn')) {   // номер у полі ЛПР насправді заступника чи адміна → у «Контакти (не ЛПР)», поле ЛПР звільняється
+      $('#nlBtn').onclick = function () { haptic(); $('#nlForm').hidden = !$('#nlForm').hidden; };
+      $('#nlGo').onclick = function () {
+        var bt = this, m = $('#nlMsg'), role = $('#nlRole').value.trim();
+        if (role.length < 2) { m.className = 'msg err'; m.textContent = 'Напиши, хто це: заступник, адмін, керуюча…'; return; }
+        haptic(); bt.disabled = true;
+        apiW('update', { id: b.id, not_lpr: { role: role, name: $('#nlName').value.trim(), phone: b.lpr_phone } }).then(function (x) {
+          if (x && x.ok === false) { bt.disabled = false; m.className = 'msg err'; m.textContent = x.error || 'Не вдалося'; return; }
+          if (x && x.queued) { m.className = 'msg'; m.textContent = '📴 Нема звʼязку. Збережено в телефоні, відправиться само.'; return; }
+          delete BIZ[b.id]; openBiz(b.id); load(true);
+        }).catch(function (e) { bt.disabled = false; m.className = 'msg err'; m.textContent = errText(e); });
+      };
+    }
     el.querySelectorAll('[data-ctlpr]').forEach(function (bt) { bt.onclick = function () {
       var c = r.contacts[+bt.dataset.ctlpr], go = function () {
         haptic(); bt.disabled = true;
@@ -2559,7 +2612,7 @@ window.qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=
     find('');
   }
   function save(b) {
-    var p = { id: b.id, name: $('#fName').value, lpr_name: $('#fLpr').value, lpr_phone: $('#fPhone').value.replace(/\s/g, ''), note: $('#fNote').value };
+    var p = { id: b.id, lpr_name: $('#fLpr').value, lpr_phone: $('#fPhone').value.replace(/\s/g, ''), note: $('#fNote').value };
     var btn = $('#saveBtn'), msg = $('#msg');
     btn.disabled = true; btn.textContent = 'Зберігаю…'; msg.className = 'msg'; msg.textContent = '';
     apiW('update', p).then(function (r) {
